@@ -1,0 +1,126 @@
+#include "iGraphics.h"
+#include <time.h>
+
+// Global variables
+int egg_x, egg_y;       // position of egg
+int basket1_x, basket2_x, basket3_x;    // position of baskets
+int basket_y;           // y coordinate of baskets
+int jump;               // flag for egg jump
+int score;              // player score
+
+// Function to initialize game variables
+void init_game() {
+    egg_x = 300;
+    egg_y = 100;
+    basket_y = 250;
+    basket1_x = 50;
+    basket2_x = 250;
+    basket3_x = 450;
+    jump = 0;
+    score = 0;
+}
+
+// Function to check if the egg is caught on the basket
+void check_catch() {
+    if (egg_y <= basket_y + 20 && egg_y >= basket_y - 20) {
+        if (egg_x >= basket1_x - 40 && egg_x <= basket1_x + 40) {
+            egg_y = basket_y + 20;
+            score++;
+        } else if (egg_x >= basket2_x - 40 && egg_x <= basket2_x + 40) {
+            egg_y = basket_y + 20;
+            score++;
+        } else if (egg_x >= basket3_x - 40 && egg_x <= basket3_x + 40) {
+            egg_y = basket_y + 20;
+            score++;
+        }
+    }
+}
+
+// iDraw function to draw game objects
+void iDraw() {
+    iClear();
+    iShowBMP(0, 0, "background.bmp");
+    iShowBMP(egg_x, egg_y, "egg.bmp");
+    iShowBMP(basket1_x, basket_y, "basket.bmp");
+    iShowBMP(basket2_x, basket_y, "basket.bmp");
+    iShowBMP(basket3_x, basket_y, "basket.bmp");
+    iSetColor(255, 255, 255);
+    iText(10, 10, "Score: %d", score);
+}
+
+// iMouseMove function to handle mouse movement
+void iMouseMove(int mx, int my) {
+    // do nothing
+}
+
+// iMouse function to handle mouse click
+void iMouse(int button, int state, int mx, int my) {
+    // do nothing
+}
+
+// iKeyboard function to handle keyboard input
+void iKeyboard(unsigned char key) {
+    if (key == ' ') {
+        jump = 1;
+    }
+}
+
+// iSpecialKeyboard function to handle special keyboard input
+void iSpecialKeyboard(unsigned char key) {
+    // do nothing
+}
+
+// on_timer function to handle game logic and update game objects
+void on_timer() {
+    // Move baskets left
+    basket1_x -= 3;
+    basket2_x -= 3;
+    basket3_x -= 3;
+
+    // If basket goes offscreen, move it to the right
+    if (basket1_x <= -40) {
+        basket1_x = 600;
+        basket_y = rand() % 350 + 50;
+    }
+    if (basket2_x <= -40) {
+        basket2_x = 600;
+        basket_y = rand() % 350 + 50;
+    }
+    if (basket3_x <= -40) {
+        basket3_x = 600;
+        basket_y = rand() % 350 + 50;
+    }
+
+    // Handle egg jump
+    if (jump) {
+        egg_y += 10;
+        if (egg_y >= 450) {
+            jump = 0;
+        }
+    } else {
+        egg_y -= 10;
+        check_catch();
+    }
+
+    // If egg goes offscreen, reset game
+    if (egg_y <= 0) {
+        init_game();
+    }
+
+    // Redraw screen
+    iClear();
+    iShowBMP(0, 0, "background.bmp");
+    iShowBMP(egg_x, egg_y, "egg.bmp");
+    iShowBMP(basket1_x, basket_y, "basket.bmp");
+    iShowBMP(basket2_x, basket_y, "basket.bmp");
+    iShowBMP(basket3_x, basket_y, "basket.bmp");
+    iSetColor(255, 255, 255);
+    iText(10, 10, "Score: %d", score);
+}
+int main() {
+    init_game();
+    iSetTimer(20, on_timer);
+    iInitialize(600, 500, "Egg jump");
+    return 0;
+}
+     
